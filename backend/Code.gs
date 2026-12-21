@@ -11,14 +11,14 @@
  * Set up (5 minutes, once)
  *  1. Go to sheets.new → name it "Karmona AI Leads"
  *  2. Extensions → Apps Script → delete the sample code → paste this whole file → Save
- *  3. Change OWNER_EMAIL below to your email
+ *  3. (Optional) set OWNER_EMAIL below; empty = your Google account email
  *  4. Deploy → New deployment → type: Web app
  *       Execute as: Me    |    Who has access: Anyone
  *     → Deploy → Authorize → copy the Web app URL (ends with /exec)
  *  5. Paste that URL into CONFIG.endpoint in index.html (or send it to Claude)
  */
 
-const OWNER_EMAIL = 'hello@karmona.ai';   // ← your email for lead alerts
+const OWNER_EMAIL = '';   // leave empty to use the Google account that owns this script, or put another email
 const BRAND = 'Karmona AI';
 const AUTO_REPLY = true;                  // send the lead a confirmation email
 
@@ -50,9 +50,10 @@ function doPost(e) {
     sh.appendRow([new Date(), 'New'].concat(FIELDS.map(f => clean(p[f]))));
 
     // alert to you
-    if (OWNER_EMAIL) {
+    const owner = OWNER_EMAIL || Session.getEffectiveUser().getEmail();
+    if (owner) {
       const lines = FIELDS.filter(f => p[f]).map(f => f + ': ' + clean(p[f])).join('\n');
-      MailApp.sendEmail(OWNER_EMAIL, `[${BRAND}] New ${tab}: ${clean(p.company || p.name || p.contact)}`,
+      MailApp.sendEmail(owner, `[${BRAND}] New ${tab}: ${clean(p.company || p.name || p.contact)}`,
         lines + '\n\nOpen the sheet: ' + ss.getUrl());
     }
 
@@ -63,7 +64,7 @@ function doPost(e) {
       MailApp.sendEmail(email, `${BRAND} — we've received ${what}`,
         `Hi ${p.name || 'there'},\n\nThank you for contacting ${BRAND}. We've received ${what} and will get back to you within one working day` +
         (p.form === 'audit' ? ' (your audit report within 48 hours)' : '') + `.\n\nTeam ${BRAND}`,
-        { name: BRAND, replyTo: OWNER_EMAIL || undefined });
+        { name: BRAND, replyTo: owner });
     }
     return json({ status: 'ok' });
   } catch (err) {
