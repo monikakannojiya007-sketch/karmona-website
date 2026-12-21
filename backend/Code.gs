@@ -18,7 +18,7 @@
  *  5. Paste that URL into CONFIG.endpoint in index.html (or send it to Claude)
  */
 
-const OWNER_EMAIL = '';   // leave empty to use the Google account that owns this script, or put another email
+const OWNER_EMAIL = 'karmona6ai@gmail.com';   // leave empty to use the Google account that owns this script, or put another email
 const BRAND = 'Karmona AI';
 const AUTO_REPLY = true;                  // send the lead a confirmation email
 
